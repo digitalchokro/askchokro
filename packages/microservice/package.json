@@ -40,13 +40,13 @@
     "@digitalchokro/provider-openai": "workspace:*",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
-    "express": "^4.19.2",
+    "express": "^5.3.0",
     "express-rate-limit": "^7.4.0",
     "jsonwebtoken": "^9.0.2"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",
-    "@types/express": "^4.17.21",
+    "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.6",
     "@types/supertest": "^7.2.1",
     "supertest": "^7.3.0",
