@@ -135,53 +135,57 @@ This document defines how AskChokro packages are versioned, verified, published 
 
 ---
 
-## 5. Proposal: GitHub Branch Ruleset and Tag Ruleset
+## 5. Active GitHub Branch Ruleset, Tag Ruleset, and Release Environment
 
-*Status: Proposed for Nur approval. No GitHub branch or tag rulesets have been applied yet.*
+*Activated and verified on 2026-12-19 with Nur approval.*
 
-### Proposed Branch Ruleset (`main`)
+### Active Branch Ruleset (`main`, ID `29948576`)
 
 | Setting | Value | Rationale |
 |---|---|---|
-| Target branch | Default branch (`main`) | Protects primary release branch. |
+| Target branch | Default branch (`~DEFAULT_BRANCH` -> `main`) | Protects primary release branch. |
 | Restrict deletions | **Enabled** | Prevents deleting `main`. |
 | Block force pushes | **Enabled** | Protects commit history and signatures. |
-| Require a pull request before merging | **Enabled** (require code owner review via `.github/CODEOWNERS`) | Ensures external PRs and security-sensitive files go through review. |
+| Require a pull request before merging | **Enabled** (1 approving review, dismiss stale reviews, require code owner review via `.github/CODEOWNERS`) | Ensures external PRs and security-sensitive files go through review. |
 | Require status checks to pass | **Enabled** (`Lint & Type Check`, `Unit Tests (20)`, `Unit Tests (22)`, `E2E Integration Tests`, `Security (Evil Suite)`, `Security (Tier 1 Runtime Audit Gate)`, `Supply Chain (License & SBOM Check)`, `MySQL Integration Tests`) | Hosted GitHub CI remains the authoritative merge gate. |
 | **Require linear history** | **DISABLED (must remain OFF)** | Linear history rejects two-parent `git merge --no-ff -S` commits, breaking Rule 1's contributor-preserving signed-merge flow. |
 | **Require signed commits** | **DISABLED (must remain OFF)** | Rejects unsigned external contributor commits and breaks the external contributor path. Signing is enforced by Rule 1 process (Nur-signed merges, Verified check before push). |
-| **Bypass list** | **`imnurmohammad-me` (Admin / Maintainer only)** | Required so Nur can push local Nur-signed merge commits (`git merge --no-ff -S`) of already-reviewed, CI-green PR branches directly to `main`. Bypass is **never** a shortcut around review or CI; every bypass push must merge an already-green PR branch or a verified release version commit. |
+| **Bypass list** | **Repository Admin (`imnurmohammad-me` only)** | Required so Nur can push local Nur-signed merge commits (`git merge --no-ff -S`) of already-reviewed, CI-green PR branches directly to `main`. Bypass is **never** a shortcut around review or CI; every bypass push must merge an already-green PR branch or a verified release version commit. |
 
-### Proposed Tag Ruleset (`release-v*`)
+### Active Tag Ruleset (`release-v*`, ID `29948589`) and `npm-release` Environment (ID `31351058941`)
 
-- Target pattern: `refs/tags/release-v*`
-- Restrict creations, updates, and deletions: **Enabled**
-- Bypass list: **`imnurmohammad-me` only** (prevents anyone else from pushing a release tag).
+- Tag ruleset `29948589` targets `refs/tags/release-v*` with `creation`, `update`, and `deletion` restricted to Repository Admin (`imnurmohammad-me` only).
+- GitHub Environment `npm-release` (`31351058941`) requires reviewer approval from `imnurmohammad-me` and restricts deployments to tags matching `release-v*`.
 
-### Throwaway-Branch Verification Plan (Run Before Switching Ruleset to Active)
+### Verification Evidence (2026-12-19)
 
-1. Create the ruleset in **Evaluate** mode first, or test against a throwaway branch/PR before enforcing on `main`:
-   - Open a test PR from a throwaway branch containing **one unsigned commit** (simulating an external contributor: `git -c commit.gpgsign=false commit -m "test: unsigned contributor commit"`).
-   - Confirm CI runs and passes on the PR.
-   - Locally on `main`, run `git merge --no-ff -S <throwaway-branch>` (creating a Nur-signed two-parent merge commit over the unsigned commit).
-   - Push `main` through the `imnurmohammad-me` bypass and confirm GitHub accepts the push, marks the merge commit `Verified`, preserves the contributor commit author metadata unchanged, and marks the PR merged.
-   - Verify a force push to `main` is rejected.
-   - Revert/clean up the throwaway test (or run the exact ruleset pattern on a temporary `test-protected-main` branch first, then copy to `main` and delete the throwaway branch).
+Tested ruleset `29948576` on throwaway branch `ruleset-verify-target` before promoting it to `~DEFAULT_BRANCH`:
+- Simulated unsigned external contributor commit `0db9764` (`Simulated Contributor <contributor@example.com>`, `verified: false`).
+- Merged locally via `git merge --no-ff -S` producing 2-parent Nur-signed merge commit `4f4a0e2` (`verified: true`, `committer: imnurmohammad-me`).
+- Pushed through Nur-only bypass: accepted by GitHub with contributor commit authorship preserved intact; throwaway branch deleted afterward.
 
 ---
 
-## 6. OpenSSF Scorecard Verification (After Merge)
+## 6. OpenSSF Scorecard Baseline (2026-12-18 / 2026-12-19)
 
-`.github/workflows/scorecard.yml` runs on pushes to `main`, branch protection rule changes, manual `workflow_dispatch`, and weekly every Monday at 01:30 UTC. **No score is claimed before the workflow runs on `main`.**
+`.github/workflows/scorecard.yml` runs on pushes to `main`, branch protection rule changes, manual `workflow_dispatch`, and weekly every Monday at 01:30 UTC.
 
-After merging `chore/supply-chain-hardening` into `main`, read the first live score and date via:
+- **Baseline run (post-ruleset, `8c370f5`):** [Run 50404802344](https://github.com/digitalchokro/askchokro/actions/runs/50404802344) (`Scorecard v5.7.0`, `2026-12-18T22:48:50Z`)
+- **Public API:** https://api.securityscorecards.dev/projects/github.com/digitalchokro/askchokro
+- **Aggregate score:** **7.2 / 10**
+- **Check breakdown:**
+  - `10/10`: `Maintained`, `Dangerous-Workflow`, `Security-Policy`, `Token-Permissions`, `Binary-Artifacts`, `Dependency-Update-Tool`, `SAST`, `License`, `CI-Tests`
+  - `7/10`: `Pinned-Dependencies` (all GitHub Actions SHA-pinned; remaining gap is unpinned base images / curl-installed Ollama in `eval.yml` and Dockerfiles)
+  - `6/10`: `Vulnerabilities` (4 moderate dev-only findings in `packages/wordpress-plugin` `@wordpress/scripts@35.0.0`)
+  - `4/10`: `Branch-Protection` (up from `0/10` after activating ruleset `29948576`; remaining gap is solo-maintainer admin bypass / non-maximal strictness kept intentionally for Rule 1)
+  - `3/10`: `Contributors` (solo maintainer; Phase 10 target)
+  - `0/10`: `Code-Review` (solo maintainer), `Fuzzing` (planned Phase 5), `CII-Best-Practices` (optional stretch)
+  - `-1` (N/A yet): `Packaging`, `Signed-Releases` (will score after first signed-tag `release-v*` GitHub Release + npm provenance publish)
 
-1. **GitHub UI:** Repository **Security -> Code scanning** (filter by tool `Scorecard`) or the `SARIF file` artifact on the `OpenSSF Scorecard` workflow run.
-2. **CLI / API (once public indexing completes, typically within a few hours of `publish_results: true`):**
-   ```bash
-   curl -s https://api.securityscorecards.dev/projects/github.com/digitalchokro/askchokro | jq '{date, score, checks: [.checks[] | {name, score}]}'
-   ```
-3. Record the first live score, date, and top cheap findings to fix in `docs/security/` (and in Phase 2 acceptance evidence).
+To recheck the latest public score at any time:
+```bash
+curl -s https://api.securityscorecards.dev/projects/github.com/digitalchokro/askchokro | jq '{date, score, checks: [.checks[] | {name, score}]}'
+```
 
 ---
 
