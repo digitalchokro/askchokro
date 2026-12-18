@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/security-audit.yml'
       - 'scripts/report-security-audit*.cjs'
+      - 'scripts/audit-tier-gate*.cjs'
 
 permissions:
   contents: read
@@ -26,6 +27,7 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/report-security-audit.test.cjs
+      - run: node scripts/audit-tier-gate.test.cjs
 
   audit:
     name: npm Audit
@@ -43,6 +45,8 @@ jobs:
           node-version: 22
           cache: 'pnpm'
       - run: pnpm install --frozen-lockfile
+      - name: Run tier-scoped audit gate (Tier 1 + Tier 2 fixBy enforcement)
+        run: pnpm run audit:tier1 -- --mode weekly
       - name: Run security audit
         id: audit
         run: pnpm audit --audit-level=high --json > security-audit.json

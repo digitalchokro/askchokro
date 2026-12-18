@@ -36,12 +36,12 @@
     "@digitalchokro/core": "workspace:*",
     "@digitalchokro/db-sqlite": "workspace:*",
     "@digitalchokro/provider-ollama": "workspace:*",
-    "express": "^5.0.0",
+    "express": "^5.3.0",
     "open": "^11.0.1",
     "@digitalchokro/askchokro": "workspace:^"
   },
   "devDependencies": {
-    "@types/express": "^5.0.0",
+    "@types/express": "^5.0.6",
     "tsup": "^8.0.0",
     "typescript": "^5.5.0",
     "vitest": "^4.1.10"

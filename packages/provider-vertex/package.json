@@ -34,7 +34,7 @@
     "@digitalchokro/core": "workspace:^"
   },
   "dependencies": {
-    "@google-cloud/vertexai": "^1.9.3"
+    "@google-cloud/vertexai": "^1.12.0"
   },
   "devDependencies": {
     "@digitalchokro/core": "workspace:*",
