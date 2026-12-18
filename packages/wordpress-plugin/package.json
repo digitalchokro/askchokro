@@ -14,7 +14,7 @@
     "start": "wp-scripts start"
   },
   "devDependencies": {
-    "@wordpress/scripts": "^35.0.0",
+    "@wordpress/scripts": "^37.3.0",
     "typescript": "5.9.3"
   },
   "author": "AskChokro Team",
