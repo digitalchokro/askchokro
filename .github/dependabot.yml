@@ -1,3 +1,6 @@
+# Dependabot is an alert and proposal source only.
+# Per AskChokro commit-signing policy, never merge bot PRs directly;
+# recreate accepted bumps as Nur-signed commits and close the bot PR with a link.
 version: 2
 updates:
   - package-ecosystem: "npm"
@@ -9,4 +12,15 @@ updates:
     rebase-strategy: "auto"
     labels:
       - "dependencies"
+      - "automated update"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "github-actions"
       - "automated update"

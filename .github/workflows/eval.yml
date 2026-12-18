@@ -11,19 +11,19 @@ on:
       - 'packages/provider-*/**'
       - 'eval/**'
 
-# Least privilege. `contents: read` to checkout; the Post PR Comment step needs
-# `issues: write` (PR comments go through the issues API) + `pull-requests: write`.
-# Without these the github-script step fails "Resource not accessible by integration".
+# Least privilege default: read-only at workflow level; write scopes granted per job only.
 permissions:
   contents: read
-  issues: write
-  pull-requests: write
 
 jobs:
   accuracy-eval:
     name: Accuracy Eval Harness
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
     services:
       postgres:
         image: postgres:16
@@ -39,9 +39,9 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: 'pnpm'
@@ -69,7 +69,7 @@ jobs:
           ollama list | grep -q "qwen2.5-coder:3b" || { echo "Model pull failed"; exit 1; }
           echo "Model ready."
 
-      - name: "Run eval harness (cascade: Ollama → Groq → Gemini)"
+      - name: "Run eval harness (cascade: Ollama -> Groq -> Gemini)"
         # Accuracy on the free-tier model cascade is probabilistic and flaky
         # run-to-run; report it, but don't block merges on the score.
         continue-on-error: true
@@ -87,11 +87,11 @@ jobs:
           EVAL_PASS_THRESHOLD: '70'
           DATABASE_URL: postgresql://askchokro_test:test_password@localhost:5432/askchokro_eval
           # Sampled evenly across all 8 categories, not the first 15 rows of the
-          # dataset — set to 0 or remove to run the full 92-pair set.
+          # dataset; set to 0 or remove to run the full 92-pair set.
           EVAL_MAX_QUESTIONS: 15
 
       - name: Upload eval reports
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: eval-report
@@ -100,7 +100,7 @@ jobs:
             eval/report.html
 
       - name: Post PR Comment
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
         if: github.event_name == 'pull_request' && always()
         with:
           script: |
@@ -110,7 +110,7 @@ jobs:
               const report = JSON.parse(fs.readFileSync('eval/report.json', 'utf8'));
               const threshold = report.passThreshold;
               const pass = report.successRate >= threshold ? 'PASS' : 'FAIL';
-              body = `### ${pass} — AskChokro Eval Report
+              body = `### ${pass} | AskChokro Eval Report
 
             **Provider:** ${report.providerName} (${report.modelName})
             **Accuracy:** ${report.successRate.toFixed(1)}% (${report.successCount}/${report.total})

@@ -1,0 +1,31 @@
+# AskChokro CODEOWNERS
+# Security-critical SQL validation, AST parsing, tenant rewriting, supply-chain
+# gates, and release workflows require maintainer review.
+
+# SQL validation, AST parsing, guards, and tenant-scope rewriting
+/packages/core/src/pipeline/sql-validator.ts @imnurmohammad-me
+/packages/core/src/pipeline/sql-guards.ts @imnurmohammad-me
+/packages/core/src/pipeline/tenant-rewriter.ts @imnurmohammad-me
+/packages/core/src/pipeline/dialect.ts @imnurmohammad-me
+/packages/core/src/interfaces/sql-validator.ts @imnurmohammad-me
+/packages/core/src/interfaces/tenant-rewriter.ts @imnurmohammad-me
+/packages/core/src/__tests__/security/ @imnurmohammad-me
+/packages/core/src/__tests__/pipeline/ @imnurmohammad-me
+
+# Release workflows, CI gates, Dependabot, and CODEOWNERS itself
+/.github/CODEOWNERS @imnurmohammad-me
+/.github/dependabot.yml @imnurmohammad-me
+/.github/workflows/ @imnurmohammad-me
+/.changeset/ @imnurmohammad-me
+
+# Supply-chain and security gate scripts
+/scripts/audit-tier-gate.cjs @imnurmohammad-me
+/scripts/audit-tier-gate.test.cjs @imnurmohammad-me
+/scripts/check-licenses.cjs @imnurmohammad-me
+/scripts/check-licenses.test.cjs @imnurmohammad-me
+/scripts/generate-sbom.cjs @imnurmohammad-me
+/scripts/generate-sbom.test.cjs @imnurmohammad-me
+/scripts/report-security-audit.cjs @imnurmohammad-me
+/scripts/report-security-audit.test.cjs @imnurmohammad-me
+/docs/release-process.md @imnurmohammad-me
+/docs/security/ @imnurmohammad-me

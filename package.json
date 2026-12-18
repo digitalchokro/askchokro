@@ -37,11 +37,15 @@
     "test": "turbo run test",
     "test:security": "vitest run packages/core/src/__tests__/security/ packages/core/src/__tests__/pipeline/tenant-rewriter.test.ts",
     "test:audit-gate": "node scripts/audit-tier-gate.test.cjs",
+    "test:licenses": "node scripts/check-licenses.test.cjs",
+    "test:sbom": "node scripts/generate-sbom.test.cjs",
     "audit:tier1": "node scripts/audit-tier-gate.cjs",
+    "check:licenses": "node scripts/check-licenses.cjs",
+    "sbom:tier1": "node scripts/generate-sbom.cjs",
     "eval": "tsx eval/runner.ts",
     "clean": "turbo run clean && rm -rf node_modules",
     "changeset": "changeset",
-    "release": "changeset publish"
+    "release:next": "changeset publish --tag next"
   },
   "keywords": [
     "askchokro",
