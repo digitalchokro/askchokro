@@ -49,7 +49,21 @@ jobs:
         run: pnpm run audit:tier1 -- --mode weekly
       - name: Run security audit
         id: audit
-        run: pnpm audit --audit-level=high --json > security-audit.json
+        run: |
+          pnpm audit --json > security-audit.json || true
+          node -e '
+            const fs = require("node:fs");
+            const report = JSON.parse(fs.readFileSync("security-audit.json", "utf8"));
+            const counts = report?.metadata?.vulnerabilities;
+            if (report?.error || !counts || !Number.isInteger(counts.critical) || !Number.isInteger(counts.high)) {
+              console.error("Invalid or errored audit JSON");
+              process.exit(1);
+            }
+            console.log("Unfiltered audit counts:", JSON.stringify(counts));
+            if (counts.critical > 0 || counts.high > 0) {
+              process.exit(1);
+            }
+          '
       - name: Report confirmed vulnerabilities
         if: failure() && steps.audit.outcome == 'failure'
         uses: actions/github-script@v7
